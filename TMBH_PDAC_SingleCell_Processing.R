@@ -109,7 +109,7 @@ ccr24_raw_seurat <- RenameCells(ccr24_raw_seurat, add.cell.id = ccr24_raw_seurat
 #### New Tumor GEX Data ####
 
 create_seurat_for_lib <- function(lib_name) {
-  raw_counts <- Read10X(paste0("raw_data/", tolower(lib_name), "/raw_feature_bc_matrix"))
+  raw_counts <- Read10X(paste0("raw_data/", lib_name, "/raw_feature_bc_matrix"))
   droplet_df <- emptyDrops(raw_counts)
   true_cell_droplets <- rownames(droplet_df)[which(droplet_df$FDR <= 0.01)]
   print(paste0(lib_name, ": detected ", length(true_cell_droplets), " cell-containing droplets."))
@@ -291,7 +291,7 @@ read_tumor_tcr_chain_data <- function(library, pt, sample, suffix = NULL, strict
   print(pt_seurat)
   valid_barcodes <- Cells(pt_seurat)[pt_seurat$Sample == sample]
   valid_barcodes_trimmed <- unlist(lapply(strsplit(valid_barcodes, "_", fixed = T), `[`, 2))
-  tcr_chain_df <- read.csv(paste0("raw_data/", tolower(library), "/all_contig_annotations.csv"))
+  tcr_chain_df <- read.csv(paste0("raw_data/", library, "/all_contig_annotations.csv"))
   if (strict) {
     tcr_chain_df <- subset(tcr_chain_df, barcode %in% valid_barcodes_trimmed & productive == "true" & high_confidence == "true")
   } else {
@@ -563,9 +563,9 @@ unique_blood_libs <- unique(blood_meta_df$Lib)
 
 for (cur_blood_lib in unique_blood_libs) {
   print(paste0("Processing ", cur_blood_lib, "..."))
-  counts_dir <- paste0("raw_data/", tolower(cur_blood_lib), "/sample_filtered_feature_bc_matrix")
+  counts_dir <- paste0("raw_data/", cur_blood_lib, "/sample_filtered_feature_bc_matrix")
   if (!dir.exists(counts_dir)) {
-    counts_dir <- paste0("raw_data/", tolower(cur_blood_lib), "/filtered_feature_bc_matrix")
+    counts_dir <- paste0("raw_data/", cur_blood_lib, "/filtered_feature_bc_matrix")
     if (!dir.exists(counts_dir)) {
       print("ERROR: Cannot find read counts!")
       next()
@@ -587,7 +587,7 @@ for (cur_blood_lib in unique_blood_libs) {
   } else if (hash_scheme == "Modern") {
     cur_raw_seurat <- .initialize_blood_seurat_object(cur_blood_lib, cur_raw_counts[["Gene Expression"]], cur_raw_counts[["Antibody Capture"]])
   } else if (hash_scheme == "Legacy") {
-    cur_hto_counts_raw <- Read10X(paste0("raw_data/", tolower(cur_blood_lib),"_hto_count_output/umi_count/"), gene.column = 1) 
+    cur_hto_counts_raw <- Read10X(paste0("raw_data/", cur_blood_lib,"_hto_count_output/umi_count/"), gene.column = 1) 
     colnames(cur_hto_counts_raw) <- paste0(colnames(cur_hto_counts_raw), "-1")
     cur_hto_counts_raw <- cur_hto_counts_raw[1:(nrow(cur_hto_counts_raw) - 1), ] # last row is "unmapped" reads
     rownames(cur_hto_counts_raw) <- paste0("hash", 1:nrow(cur_hto_counts_raw))
